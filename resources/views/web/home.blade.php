@@ -266,7 +266,7 @@ $bulgariaAssets = $lang === 'fr' ? [
         </h2>
       </div>
       <div class="section-head-right">
-        <a href="{{ route('products', $lang) }}" class="btn-link" style="display:inline-flex; align-items:center; gap:8px">
+        <a href="{{ route($lang === 'en' ? 'products.en' : 'products', $lang) }}" class="btn-link" style="display:inline-flex; align-items:center; gap:8px">
           {{ $lang === 'fr' ? 'Voir le catalogue complet' : 'View full catalogue' }}
           <span class="arrow">→</span>
         </a>
@@ -321,7 +321,7 @@ $teaserPoints = $lang === 'fr' ? [
             : 'Partner workshops in Bulgaria — EU standards, 3–4 day delivery, labour costs 40–60% lower.' }}
         </p>
         <div style="margin-top:28px">
-          <a href="{{ route('why', $lang) }}" class="btn btn-primary">
+          <a href="{{ route($lang === 'en' ? 'why.en' : 'why', $lang) }}" class="btn btn-primary">
             {{ $lang === 'fr' ? 'Découvrir les atouts' : 'Discover the advantages' }}
             <span class="arrow">→</span>
           </a>

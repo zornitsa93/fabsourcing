@@ -19,10 +19,10 @@
         <ul>
           <li><a href="{{ route('home',     $lang) }}">{{ $lang === 'fr' ? 'Accueil'        : 'Home' }}</a></li>
           <li><a href="{{ route('services', $lang) }}">{{ $lang === 'fr' ? 'Services'       : 'Services' }}</a></li>
-          <li><a href="{{ route('products', $lang) }}">{{ $lang === 'fr' ? 'Produits'       : 'Products' }}</a></li>
-          <li><a href="{{ route('why',      $lang) }}">{{ $lang === 'fr' ? 'Pourquoi la Bulgarie' : 'Why Bulgaria' }}</a></li>
-          <li><a href="{{ route('method',   $lang) }}">{{ $lang === 'fr' ? 'Méthode'        : 'Our method' }}</a></li>
-          <li><a href="{{ route('about',    $lang) }}">{{ $lang === 'fr' ? 'À propos'       : 'About us' }}</a></li>
+          <li><a href="{{ route($lang === 'en' ? 'products.en' : 'products', $lang) }}">{{ $lang === 'fr' ? 'Produits'       : 'Products' }}</a></li>
+          <li><a href="{{ route($lang === 'en' ? 'why.en' : 'why', $lang) }}">{{ $lang === 'fr' ? 'Pourquoi la Bulgarie' : 'Why Bulgaria' }}</a></li>
+          <li><a href="{{ route($lang === 'en' ? 'method.en' : 'method', $lang) }}">{{ $lang === 'fr' ? 'Méthode'        : 'Our method' }}</a></li>
+          <li><a href="{{ route($lang === 'en' ? 'about.en' : 'about', $lang) }}">{{ $lang === 'fr' ? 'À propos'       : 'About us' }}</a></li>
           <li><a href="{{ route('blog',     $lang) }}">Blog</a></li>
           <li><a href="{{ route('faq',      $lang) }}">FAQ</a></li>
           @if(config('documents.enabled'))
