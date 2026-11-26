@@ -50,8 +50,11 @@ Route::group(['prefix' => '{lang}', 'middleware' => 'setlocale', 'where' => ['la
     Route::get('/blog',        [BlogController::class, 'index'])->name('blog');
 
     // Why Eastern Europe (bilingual paths)
-    Route::get('/pourquoi-europe-est',   [WhyController::class,    'index'])->name('why');
-    Route::get('/why-eastern-europe',    [WhyController::class,    'index'])->name('why.en');
+    Route::get('/sous-traitance-bulgarie', [WhyController::class,  'index'])->name('why');
+    Route::get('/why-bulgaria',            [WhyController::class,  'index'])->name('why.en');
+    // Old paths -> new ones (permanent redirect, keeps the language prefix)
+    Route::get('/pourquoi-europe-est', fn (string $lang) => redirect()->route('why', ['lang' => $lang], 301));
+    Route::get('/why-eastern-europe',  fn (string $lang) => redirect()->route('why.en', ['lang' => $lang], 301));
 
     // Methodology (bilingual paths)
     Route::get('/methodologie',          [MethodController::class, 'index'])->name('method');

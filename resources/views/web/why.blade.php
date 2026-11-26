@@ -1,21 +1,144 @@
 @extends('layouts.web')
 
-@section('title', $lang === 'fr'
-    ? 'Sous-traitance Bulgarie : le coût réel (TCO) — Fab Sourcing'
-    : 'Subcontracting in Bulgaria: the real cost (TCO) — Fab Sourcing')
+@php
+  $fr = $lang === 'fr';
 
-@section('description', $lang === 'fr'
-    ? "Prix unitaire ≠ coût réel : la méthode TCO de Fab Sourcing pour comparer les offres de sous-traitance métallique en Bulgarie sur 7 postes de coût."
-    : 'Unit price ≠ real cost: the Fab Sourcing TCO method for comparing metal subcontracting quotes in Bulgaria across 7 cost items.')
+  $pageTitle = $fr
+    ? 'Sous-traitance métallique en Bulgarie : nos usines'
+    : 'Metal subcontracting in Bulgaria: our factories';
+  $pageDesc = $fr
+    ? 'Coût horaire 4 fois inférieur à la France, zone euro, normes UE, ateliers EN 1090 audités : pourquoi et comment faire fabriquer vos pièces métalliques en Bulgarie.'
+    : 'Labour costs four times lower than France, euro zone, EU standards, audited EN 1090 workshops: why and how to have your metal parts made in Bulgaria.';
+
+  $insee    = 'https://www.insee.fr/fr/statistiques/9036065';
+  $euronews1 = 'https://fr.euronews.com/2026/02/03/salaires-minimums-en-2026-quels-pays-paient-le-plus-en-europe';
+  $euronews2 = 'https://fr.euronews.com/2026/02/05/salaires-minimums-en-2026-quels-sont-les-pays-deurope-ou-les-salaires-sont-les-plus-eleves';
+
+  $tcoUrl = route('blog.show', [
+    'lang' => $lang,
+    'slug' => $fr ? 'cout-cache-sous-traitance-prix-unitaire-tco' : 'hidden-cost-subcontracting-unit-price-tco',
+  ]);
+
+  // ── 5 key figures ─────────────────────────────────────────────────────────
+  $figures = $fr ? [
+    ['Coût horaire du travail dans l’industrie (2025)', '10,9 €, contre 47,7 € en France', 'Insee / Eurostat', $insee],
+    ['Salaire minimum mensuel brut (2026)', '620,20 €', 'Euronews', $euronews1],
+    ['Monnaie', 'Euro depuis le 1er janvier 2026', 'Euronews', $euronews2],
+    ['Membre de l’Union européenne', 'Depuis 2007', '–', null],
+    ['Transport vers la France', '3 à 4 jours en camion complet, 7 à 10 jours en groupage', 'Fab Sourcing', null],
+  ] : [
+    ['Hourly labour cost in industry (2025)', '€10.9, versus €47.7 in France', 'Insee / Eurostat', $insee],
+    ['Gross monthly minimum wage (2026)', '€620.20', 'Euronews', $euronews1],
+    ['Currency', 'Euro since 1 January 2026', 'Euronews', $euronews2],
+    ['EU member', 'Since 2007', '–', null],
+    ['Transport to France', '3–4 days by full truckload, 7–10 days groupage', 'Fab Sourcing', null],
+  ];
+
+  // ── Hourly cost comparison ────────────────────────────────────────────────
+  $costs = $fr ? [
+    ['Allemagne', '49,8'], ['France', '47,7'], ['Moyenne UE', '35,2'], ['Pologne', '18,2'],
+    ['Portugal', '16,8'], ['Roumanie', '12,6'], ['Bulgarie', '10,9'],
+  ] : [
+    ['Germany', '49.8'], ['France', '47.7'], ['EU average', '35.2'], ['Poland', '18.2'],
+    ['Portugal', '16.8'], ['Romania', '12.6'], ['Bulgaria', '10.9'],
+  ];
+
+  // ── Bulgaria / Asia / Turkey ──────────────────────────────────────────────
+  $cmpHead = $fr
+    ? ['Critère', 'Bulgarie', 'Asie', 'Turquie']
+    : ['Criterion', 'Bulgaria', 'Asia', 'Turkey'];
+  $cmp = $fr ? [
+    ['Transport vers la France', '3–4 jours (complet), 7–10 jours (groupage)', '4 à 6 semaines par mer, hors dédouanement', '1 à 2 semaines'],
+    ['Douane', 'Aucune (marché unique)', 'Oui, droits et formalités', 'Formalités douanières'],
+    ['Monnaie', 'Euro', 'Dollar / yuan', 'Livre turque'],
+    ['Normes CE / EN 1090', 'Identiques à la France', 'Difficiles à vérifier', 'Variables'],
+    ['Ajustement carbone aux frontières de l’UE', 'Non concernée', 'Concernée', 'Concernée'],
+    ['Visite de l’atelier', 'Facile, un aller-retour', 'Long et coûteux', 'Possible'],
+  ] : [
+    ['Transport to France', '3–4 days (full truck), 7–10 days (groupage)', '4–6 weeks by sea, plus customs clearance', '1–2 weeks'],
+    ['Customs', 'None (single market)', 'Yes, duties and formalities', 'Customs formalities'],
+    ['Currency', 'Euro', 'Dollar / yuan', 'Turkish lira'],
+    ['CE marking / EN 1090', 'Same as in France', 'Hard to verify', 'Variable'],
+    ['EU Carbon Border Adjustment Mechanism', 'Not applicable', 'Applicable', 'Applicable'],
+    ['Workshop visit', 'Easy, one return flight', 'Long and costly', 'Possible'],
+  ];
+
+  // ── Network ───────────────────────────────────────────────────────────────
+  $processes = $fr ? [
+    'découpe laser, découpe plasma, découpe gaz',
+    'pliage CN, cintrage, roulage',
+    'soudure MIG/MAG et TIG',
+    'usinage CN',
+    'galvanisation à chaud, galvanisation électrozinguée',
+    'traitements thermiques',
+    'thermolaquage',
+    'grenaillage, peinture industrielle',
+    'autres opérations selon votre demande',
+  ] : [
+    'laser cutting, plasma cutting, gas cutting',
+    'CNC bending, press-braking, rolling',
+    'MIG/MAG and TIG welding',
+    'CNC machining',
+    'hot-dip galvanising, electro-galvanising',
+    'heat treatment',
+    'powder coating',
+    'shot blasting, industrial painting',
+    'other operations on request',
+  ];
+
+  $selection = $fr ? [
+    ['Audit sur place', ' : machines, organisation, propreté, sécurité, capacité réelle.'],
+    ['Vérification des certificats', ' : EN 1090 (classe d’exécution, adresse du site), qualification des soudeurs et des modes opératoires.'],
+    ['Un service qualité', ' : l’atelier dispose d’un service chargé du suivi de la qualité et des rapports d’avancement.'],
+    ['Série test', ' : fabrication d’une première série contrôlée avant toute commande en volume.'],
+    ['Taux de conformité', ' : suivi par nos contrôleurs.'],
+    ['Respect des délais', ' : mesuré à chaque commande.'],
+  ] : [
+    ['On-site audit', ': machines, organisation, housekeeping, safety, real capacity.'],
+    ['Certificate check', ': EN 1090 (execution class, site address), welder and welding procedure qualifications.'],
+    ['A quality department', ': the workshop has a team in charge of quality monitoring and progress reports.'],
+    ['Trial batch', ': a first batch is made and inspected before any volume order.'],
+    ['Conformity rate', ': monitored by our inspectors.'],
+    ['On-time delivery', ': measured on every order.'],
+  ];
+
+  $forYou = $fr ? [
+    ['Un seul interlocuteur francophone', ', issu de la métallerie et des fermetures industrielles.'],
+    ['L’analyse de vos plans', ' et la rédaction du cahier des charges de fabrication.'],
+    ['Le contrôle qualité avant expédition', ' : dimensions, soudures, finition, documents.'],
+    ['Le dossier de conformité remis en français', ' : déclaration des performances, certificats matière, rapports de contrôle.'],
+    ['Le transport', ' organisé jusqu’à votre atelier ou votre chantier.'],
+  ] : [
+    ['A single point of contact', ' from the metalwork and industrial doors industry, speaking English and French.'],
+    ['Analysis of your drawings', ' and drafting of the manufacturing specification.'],
+    ['Quality control before shipment', ': dimensions, welds, finish, documents.'],
+    ['The compliance file', ' delivered with the parts: declaration of performance, material certificates, inspection reports.'],
+    ['Transport', ' organised to your workshop or site.'],
+  ];
+
+  // ── FAQ ───────────────────────────────────────────────────────────────────
+  $faq = $fr ? [
+    ['Quelle qualité attendre d’un atelier bulgare ?', 'La même qu’en France, à condition de choisir l’atelier et de définir les contrôles. C’est précisément notre rôle : nous ne travaillons qu’avec des ateliers audités et nous contrôlons avant chaque expédition.'],
+    ['Faut-il parler bulgare ou anglais ?', 'Non. Vous échangez en français avec nous ; nous gérons la relation avec l’atelier.'],
+    ['Quelles quantités minimales ?', 'À partir d’une pièce unique pour une structure ou une pièce usinée de grande dimension, et pour des produits répétitifs en mécanosoudure.'],
+    ['Comment se passe le paiement ?', 'En euros. Conditions habituelles après validation par la Coface : acompte de 30 à 40 % à la commande et solde à 30 jours.'],
+    ['Qui est responsable en cas de défaut ?', 'Cela dépend de qui émet la facture : le fabricant, ou Fab Sourcing si vous le souhaitez.'],
+  ] : [
+    ['What quality can I expect from a Bulgarian workshop?', 'The same as in France, provided the workshop is chosen carefully and the inspections are defined. That is exactly our job: we only work with audited workshops and we inspect before every shipment.'],
+    ['Do I need to speak Bulgarian?', 'No. You deal with us in English or French; we manage the relationship with the workshop.'],
+    ['What are the minimum quantities?', 'From a single part for a structure or a large machined part, and for repeat welded-assembly products.'],
+    ['How does payment work?', 'In euros. Usual terms after approval by Coface: a deposit of 30 to 40% with the order and the balance at 30 days.'],
+    ['Who is responsible in case of a defect?', 'It depends on who issues the invoice: the manufacturer, or Fab Sourcing if you prefer.'],
+  ];
+@endphp
+
+@section('title', $pageTitle)
+@section('description', $pageDesc)
 
 @push('seo')
 <x-seo
-  :title="$lang === 'fr'
-    ? 'Sous-traitance Bulgarie : le coût réel (TCO) — Fab Sourcing'
-    : 'Subcontracting in Bulgaria: the real cost (TCO) — Fab Sourcing'"
-  :description="$lang === 'fr'
-    ? 'Prix unitaire ≠ coût réel : la méthode TCO de Fab Sourcing pour comparer les offres de sous-traitance métallique en Bulgarie sur 7 postes de coût.'
-    : 'Unit price ≠ real cost: the Fab Sourcing TCO method for comparing metal subcontracting quotes in Bulgaria across 7 cost items.'"
+  :title="$pageTitle"
+  :description="$pageDesc"
   :canonical="request()->url()"
   :lang="$lang"
   :hreflang-fr="$langSwitcherUrls['fr']"
@@ -25,584 +148,325 @@
 />
 @endpush
 
+@push('head')
+<x-breadcrumb-ld :items="[[$fr ? 'Accueil' : 'Home', route('home', $lang)], [$fr ? 'Pourquoi la Bulgarie' : 'Why Bulgaria', null]]" />
+<x-jsonld :data="[
+  '@type' => 'FAQPage',
+  'mainEntity' => collect($faq)->map(fn ($f) => [
+    '@type' => 'Question',
+    'name' => $f[0],
+    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]],
+  ])->all(),
+]" />
+<style>
+  .bg-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 24px 0; border: 1px solid rgba(15,30,61,0.10); border-radius: 12px; }
+  .bg-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+  .bg-table th, .bg-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid rgba(15,30,61,0.08); vertical-align: top; }
+  .bg-table th { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; background: #f9fafb; }
+  .bg-table tbody tr:last-child td { border-bottom: none; }
+  .bg-table td:first-child { color: #0f1e3d; font-weight: 500; }
+  .bg-table .is-bg td { background: #eef3fd; font-weight: 600; color: #0f1e3d; }
+  .bg-note { font-size: 13px; color: #6b7891; margin-top: -8px; }
+  .bg-block { max-width: 860px; }
+  .bg-block h3 { margin: 40px 0 12px; }
+  .bg-block p, .bg-block li { line-height: 1.7; color: #4a5568; }
+  .bg-block ul { padding-left: 20px; margin: 12px 0; }
+  .bg-block li { margin-bottom: 8px; }
+  .bg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 860px) { .bg-two { grid-template-columns: 1fr; } }
+  .faq-list { border-top: 1px solid rgba(15,30,61,0.10); }
+  .faq-item { border-bottom: 1px solid rgba(15,30,61,0.10); }
+  .faq-item summary {
+    cursor: pointer; list-style: none; padding: 20px 0;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
+    font-weight: 600; font-size: 17px; line-height: 1.4; color: #0f1e3d;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; font-size: 24px; line-height: 1; color: #2b62d9; flex: 0 0 auto; }
+  .faq-item[open] summary::after { content: '\2212'; }
+  .faq-item summary:hover { color: #2b62d9; }
+  .faq-answer { padding: 0 0 24px; max-width: 780px; color: #4a5568; line-height: 1.7; }
+</style>
+@endpush
+
 @section('content')
 
-@if($lang === 'fr')
-{{-- ═══════════════════════════════════════════════════
-     FR — Article : Le coût total de possession (TCO)
-══════════════════════════════════════════════════════ --}}
-@push('head')
-<style>
-  .tco-article > p:first-of-type { font-size: 19px; color: #0f1e3d; }
-  .tco-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 24px 0; border: 1px solid rgba(15,30,61,0.10); border-radius: 12px; }
-  .tco-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
-  .tco-table th, .tco-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid rgba(15,30,61,0.08); vertical-align: top; }
-  .tco-table th { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; background: #f4f6f9; font-weight: 600; }
-  .tco-table tbody tr:last-child td { border-bottom: none; }
-  .tco-table tbody tr:hover { background: #f9fafb; }
-  .tco-table td:first-child { color: #0f1e3d; font-weight: 500; }
-  .tco-formula { font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; line-height: 1.6; background: #f4f6f9; border-left: 3px solid #2b62d9; border-radius: 0 12px 12px 0; padding: 16px 20px; margin: 20px 0; color: #0f1e3d; overflow-x: auto; }
-  .tco-article h2[id] { scroll-margin-top: 100px; }
-  .tco-next { background: #f4f6f9; border-radius: 16px; padding: 32px; margin-top: 28px; }
-  .tco-next ol { padding-left: 20px; margin: 12px 0 0; }
-  .tco-next li { margin-bottom: 8px; }
-</style>
-@endpush
-
 {{-- Page hero --}}
 <div class="page-hero">
   <div class="container">
-    <div class="reveal" style="max-width:820px">
+    <div class="reveal" style="max-width:860px">
       <div class="breadcrumb">
-        <a href="{{ route('home', $lang) }}">Accueil</a>
+        <a href="{{ route('home', $lang) }}">{{ $fr ? 'Accueil' : 'Home' }}</a>
         <span>/</span>
-        <span>Pourquoi l'Est</span>
+        <span>{{ $fr ? 'Pourquoi la Bulgarie' : 'Why Bulgaria' }}</span>
       </div>
       <h1 class="h-1">
-        Les coûts de la sous-traitance en Bulgarie : <em>pourquoi le prix unitaire ne suffit pas</em> à comparer les offres.
+        @if($fr)
+          Pourquoi faire fabriquer en Bulgarie, <em>et avec quelles usines</em>
+        @else
+          Why manufacture in Bulgaria, <em>and with which factories</em>
+        @endif
       </h1>
-      <div style="margin-top:28px">
-        <a href="#conclusion" class="btn btn-primary">
-          Voir Conclusion <span class="arrow">→</span>
+      <p class="lede" style="margin-top:24px">
+        {{ $fr
+          ? 'La Bulgarie combine trois atouts rarement réunis : un coût de main-d’œuvre parmi les plus bas d’Europe, une vraie culture industrielle en métallurgie, et le cadre juridique, normatif et monétaire de l’Union européenne. Fab Sourcing vous donne accès à un réseau d’ateliers que nous avons audités sur place, avec un interlocuteur français du devis à la livraison.'
+          : 'Bulgaria combines three advantages rarely found together: labour costs among the lowest in Europe, a genuine industrial culture in metalworking, and the legal, regulatory and monetary framework of the European Union. Fab Sourcing gives you access to a network of workshops that we have audited on site, with a single point of contact from quote to delivery.' }}
+      </p>
+      <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap">
+        <a href="{{ route('contact', $lang) }}" class="btn btn-primary">
+          {{ $fr ? 'Obtenir un devis' : 'Get a quote' }} <span class="arrow">→</span>
+        </a>
+        <a href="{{ route($fr ? 'products' : 'products.en', $lang) }}" class="btn btn-ghost">
+          {{ $fr ? 'Voir nos fabrications' : 'See our products' }}
         </a>
       </div>
     </div>
   </div>
 </div>
 
-{{-- Article body --}}
+{{-- 5 figures --}}
 <section class="section">
   <div class="container">
-    <div class="article-layout">
-      <div class="article-main article-body tco-article">
-
-        <p>Vous avez reçu trois devis pour la fabrication de vos châssis métalliques. Le premier affiche 12 € pièce, le deuxième 15 €, le troisième 18 €. Le choix semble évident : le moins cher, naturellement.</p>
-
-        <p>Erreur. Dans l'externalisation industrielle, le prix unitaire est le piège le plus coûteux. Un devis 20 % moins cher peut, à l'usage, coûter 30 % plus cher que l'offre initialement la plus élevée. La raison ? La majorité des industriels compare les offres sur un critère unique — le prix de fabrication — alors que le vrai coût d'une externalisation s'étend bien au-delà.</p>
-
-        <p>Chez Fab Sourcing, nous avons accompagné plus de 50 industriels français dans leur démarche d'externalisation. Voici notre méthode de calcul du Coût Total de Possession (TCO) pour choisir un sous-traitant métallique en toute rationalité.</p>
-
-        <h2>1. Le piège du prix unitaire : une histoire vraie</h2>
-
-        <p><strong>Le contexte.</strong> Un équipementier agroalimentaire de la région lyonnaise cherchait à externaliser la fabrication de 2 000 bacs de rétention acier par an. Trois offres sur la table :</p>
-
-        <div class="tco-table-wrap">
-          <table class="tco-table">
-            <thead>
-              <tr><th>Offre</th><th>Prix unitaire</th><th>Localisation</th><th>Délai annoncé</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Offre A</td><td>145 €</td><td>Turquie (nouveau contact)</td><td>4 semaines</td></tr>
-              <tr><td>Offre B</td><td>168 €</td><td>Bulgarie (via Fab Sourcing)</td><td>3 semaines</td></tr>
-              <tr><td>Offre C</td><td>152 €</td><td>Portugal (contact direct)</td><td>5 semaines</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p>L'industriel a d'abord penché pour l'Offre A, la moins chère. Nous l'avons accompagné dans une analyse TCO complète. Voici ce qui est apparu :</p>
-
-        <p><strong>Coûts cachés de l'Offre A (contact direct) :</strong></p>
-        <ul>
-          <li>Transport : 18 €/pièce (groupage irrégulier, pas de relation contractuelle de volume)</li>
-          <li>Douane : 0 € (UE), mais formalités administratives complexes (facturation Turquie, TVA intracommunautaire mal maîtrisée)</li>
-          <li>Stocks de sécurité : nécessité de stocker 500 pièces en France (coût de possession : 8 €/pièce/an)</li>
-          <li>Non-conformités : 8 % de taux de rebut sur les deux premières livraisons (coût : 12 €/pièce rebutée + retard de production)</li>
-          <li>Coordination : 15 heures/mois de suivi par l'acheteur (coût chargé : 45 €/heure)</li>
-          <li>Déplacements d'audit : 2 voyages/an (1 200 €/voyage)</li>
-        </ul>
-
-        <p><strong>TCO réel Offre A :</strong> 145 + 18 + 8 + (8% × 12) + (15h × 45€ / 167 pièces/mois) + (2 400€ / 2 000 pièces) = <strong>189 €/pièce</strong></p>
-
-        <p><strong>TCO réel Offre B (via Fab Sourcing) :</strong> 168 + 12 (transport optimisé) + 2 (stock minimal) + 1% NC + 2h coordination + 0 déplacement = <strong>184 €/pièce</strong></p>
-
-        <p><strong>Résultat :</strong> l'Offre B, initialement 16 % plus chère au prix unitaire, s'avérait 3 % moins chère en TCO. Et avec une qualité constante, des délais tenus et un interlocuteur francophone.</p>
-
-        <p>L'industriel a choisi l'Offre B. Deux ans plus tard, son taux de conformité est à 99,2 % et il a externalisé 60 % de sa production métallique avec nous.</p>
-
-        <h2>2. Les 7 postes de coût du TCO en externalisation métallique</h2>
-
-        <p>Pour comparer objectivement deux offres de sous-traitance, intégrez ces 7 postes :</p>
-
-        <h3>Poste 1 — Prix de fabrication (PF)</h3>
-        <p><strong>Ce que c'est :</strong> Le coût direct de la pièce FOB atelier (matière + découpe + pliage + soudure + finition).</p>
-        <p><strong>Ce qu'il faut vérifier :</strong></p>
-        <ul>
-          <li>La matière est-elle incluse ? À quel cours (LME du jour ou cours moyen) ?</li>
-          <li>Les chutes de découpe sont-elles optimisées ou facturées en surplus ?</li>
-          <li>Les finitions sont-elles détaillées (type de poudre, épaisseur, couleur RAL) ?</li>
-        </ul>
-        <p><strong>Piège classique :</strong> Un devis à 12 € qui devient 14 € après ajustement des finitions « non comprises initialement ».</p>
-
-        <h3>Poste 2 — Transport et logistique (T)</h3>
-        <p><strong>Ce que c'est :</strong> Du porte de l'atelier sous-traitant à votre site de production.</p>
-        <p><strong>Composantes :</strong></p>
-        <ul>
-          <li>Transport routier (Europe de l'Est : 3-7 jours, 0,08-0,12 €/tonne/km)</li>
-          <li>Assurance transport</li>
-          <li>Dégroupage / groupage</li>
-          <li>Manutention déchargement</li>
-        </ul>
-        <p><strong>Piège classique :</strong> Le sous-traitant indique « transport à étudier ». Vous découvrez ensuite que le groupage n'existe pas pour ce volume, et que le dédié coûte 40 % plus cher.</p>
-        <p><strong>Avantage Fab Sourcing :</strong> Transport optimisé par consolidation de volumes avec d'autres clients français. Tarif négocié et maîtrisé dès le devis.</p>
-
-        <h3>Poste 3 — Stocks et immobilisation (S)</h3>
-        <p><strong>Ce que c'est :</strong> Le coût de possession des stocks nécessaires pour compenser les aléas de livraison.</p>
-        <p><strong>Formule simplifiée :</strong></p>
-        <div class="tco-formula">Coût stock = (Volume moyen stocké × Prix unitaire × Taux de possession) / Nombre de pièces annuelles</div>
-        <p>Taux de possession annuel : 15-25 % (immobilisation financière, magasinage, assurance, obsolescence, détérioration).</p>
-        <p><strong>Exemple concret :</strong></p>
-        <ul>
-          <li>Volume annuel : 2 000 pièces</li>
-          <li>Stock de sécurité nécessaire : 300 pièces (15 jours de couverture face à des délais incertains)</li>
-          <li>Prix unitaire : 150 €</li>
-          <li>Taux de possession : 20 %/an</li>
-        </ul>
-        <div class="tco-formula">Coût stock = (300 × 150 × 0,20) / 2 000 = 4,50 €/pièce</div>
-        <p>Avec un sous-traitant fiable et des délais courts (3-7 jours), le stock de sécurité tombe à 50 pièces :</p>
-        <div class="tco-formula">Coût stock = (50 × 150 × 0,20) / 2 000 = 0,75 €/pièce</div>
-        <p><strong>Économie réalisée :</strong> 3,75 €/pièce, soit 7 500 €/an, rien que sur ce poste.</p>
-
-        <h3>Poste 4 — Qualité et non-conformités (Q)</h3>
-        <p><strong>Ce que c'est :</strong> Le coût des pièces défectueuses, des retours, des retouches et des retards de production induits.</p>
-        <p><strong>Composantes :</strong></p>
-        <ul>
-          <li>Taux de rebut (pièces irrécupérables)</li>
-          <li>Coût de retouche (main-d'œuvre interne ou externe)</li>
-          <li>Coût de retard (pénalités client, heures supplémentaires pour rattraper le retard)</li>
-          <li>Coût de réputation (perte de confiance du client final)</li>
-        </ul>
-        <p><strong>Piège classique :</strong> Un sous-traitant à 145 € avec 5 % de NC vs un sous-traitant à 168 € avec 0,5 % de NC.</p>
-        <div class="tco-formula">Coût NC Offre A = 5% × (145 + 30 € de retard/production) = 8,75 €/pièce<br>Coût NC Offre B = 0,5% × (168 + 5 € de gestion) = 0,87 €/pièce</div>
-        <p><strong>Différence :</strong> 7,88 €/pièce au profit de l'offre « plus chère ».</p>
-
-        <h3>Poste 5 — Coordination et gestion de projet (C)</h3>
-        <p><strong>Ce que c'est :</strong> Le temps interne consacré au suivi de la sous-traitance.</p>
-        <p><strong>Composantes :</strong></p>
-        <ul>
-          <li>Échanges techniques (plans, modifications, ajustements)</li>
-          <li>Suivi de production et relances</li>
-          <li>Gestion des litiges et non-conformités</li>
-          <li>Déplacements d'audit (si nécessaire)</li>
-        </ul>
-        <p>Coût horaire chargé d'un acheteur / responsable qualité : 45-65 €/heure.</p>
-        <p><strong>Exemple :</strong></p>
-        <ul>
-          <li>Sous-traitant direct : 12 heures/mois de coordination</li>
-          <li>Sous-traitant via Fab Sourcing : 2 heures/mois (un seul interlocuteur francophone gère tout)</li>
-        </ul>
-        <div class="tco-formula">Coût coordination A = (12h × 50 €) / 167 pièces = 3,60 €/pièce<br>Coût coordination B = (2h × 50 €) / 167 pièces = 0,60 €/pièce</div>
-        <p><strong>Économie :</strong> 3 €/pièce, soit 6 000 €/an.</p>
-
-        <h3>Poste 6 — Outils et amortissement de prototypage (O)</h3>
-        <p><strong>Ce que c'est :</strong> Les coûts non récurrents liés au lancement d'une nouvelle production.</p>
-        <p><strong>Composantes :</strong></p>
-        <ul>
-          <li>Programmation CN et réglages machine</li>
-          <li>Fabrication et validation du prototype</li>
-          <li>Outils spécifiques (gabarits, moules, matrices)</li>
-          <li>Amortissement sur les premières séries</li>
-        </ul>
-        <p><strong>Piège classique :</strong> Le devis indique « programmation incluse » mais limite à 500 pièces. Au-delà, un supplément est facturé.</p>
-
-        <h3>Poste 7 — Risques et opportunités (R)</h3>
-        <p><strong>Ce que c'est :</strong> Les coûts probabilistes liés aux risques de la relation sous-traitance.</p>
-        <p><strong>Risques à quantifier :</strong></p>
-        <ul>
-          <li>Rupture de supply chain : dépendance à un seul fournisseur lointain</li>
-          <li>Fluctuation de change : si facturation en devise locale non couverte</li>
-          <li>Évolution réglementaire : nouvelles normes environnementales, taxe carbone aux frontières</li>
-          <li>Perte de savoir-faire interne : désindustrialisation progressive des compétences</li>
-        </ul>
-        <p><strong>Opportunités à valoriser :</strong></p>
-        <ul>
-          <li>Flexibilité : capacité d'absorber des pics sans investissement</li>
-          <li>Innovation : accès aux technologies du sous-traitant sans capital immobilisé</li>
-          <li>Concentration stratégique : recentrage sur le cœur de métier</li>
-        </ul>
-
-        <h2>3. La formule TCO complète</h2>
-        <div class="tco-formula">TCO = PF + T + S + Q + C + O + R</div>
-        <p>Pour une comparaison rigoureuse, calculez le TCO sur 3 ans avec les hypothèses suivantes :</p>
-        <ul>
-          <li>Volume annuel stable ou croissant</li>
-          <li>Taux d'inflation matière : 3-5 %/an</li>
-          <li>Taux d'actualisation : 5 %/an</li>
-        </ul>
-        <p><strong>Exemple de tableau comparatif :</strong></p>
-
-        <div class="tco-table-wrap">
-          <table class="tco-table">
-            <thead>
-              <tr><th>Poste de coût</th><th>Offre A Turquie (direct)</th><th>Offre B (Bulgarie via Fab Sourcing)</th><th>Offre C (Portugal)</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Prix fabrication (PF)</td><td>145 €</td><td>168 €</td><td>220 €</td></tr>
-              <tr><td>Transport (T)</td><td>18 €</td><td>12 €</td><td>5 €</td></tr>
-              <tr><td>Stock (S)</td><td>8 €</td><td>2 €</td><td>1 €</td></tr>
-              <tr><td>Non-conformités (Q)</td><td>8 €</td><td>1 €</td><td>0,5 €</td></tr>
-              <tr><td>Coordination (C)</td><td>4 €</td><td>1 €</td><td>0,5 €</td></tr>
-              <tr><td>Prototypage (O)</td><td>3 €</td><td>2 €</td><td>1 €</td></tr>
-              <tr><td>Risques (R)</td><td>5 €</td><td>2 €</td><td>0 €</td></tr>
-              <tr><td>TCO 1ère année</td><td>191 €</td><td>188 €</td><td>228 €</td></tr>
-              <tr><td>TCO 2ème année</td><td>196 €</td><td>190 €</td><td>234 €</td></tr>
-              <tr><td>TCO 3ème année</td><td>201 €</td><td>193 €</td><td>240 €</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p><strong>Enseignement :</strong> L'Offre B devient la plus compétitive dès la deuxième année, et l'écart se creuse grâce à l'amélioration continue des processus et la réduction des stocks de sécurité.</p>
-
-        <h2>4. Les 5 questions à poser à votre sous-traitant avant de signer</h2>
-        <p>Pour éviter les mauvaises surprises, exigez des réponses écrites à ces questions :</p>
-        <ol>
-          <li><strong>« Quel est votre taux de non-conformité moyen sur les 12 derniers mois, et comment le mesurez-vous ? »</strong><br>Un sous-traitant sérieux connaît ce chiffre et le traque. Méfiance si la réponse est vague (« très faible »).</li>
-          <li><strong>« Quel est votre délai de livraison réel moyen vs. le délai annoncé ? »</strong><br>Demandez le taux de respect des délais (objectif : &gt; 95 %). Un sous-traitant qui annonce 3 semaines mais livre en 5 semaines 30 % du temps génère des coûts de stock énormes.</li>
-          <li><strong>« Quels sont les coûts non inclus dans votre devis ? »</strong><br>Transport, emballage spécifique, outillage, modifications de plans en cours de production, pénalités de retard.</li>
-          <li><strong>« Comment gérez-vous la traçabilité des matières premières ? »</strong><br>Mill-test, certificats d'origine, traçabilité lot par lot. Indispensable pour les industries réglementées (agroalimentaire, nucléaire, aéronautique).</li>
-          <li><strong>« Quel est votre plan de continuité en cas de problème majeur ? »</strong><br>Pannes machine, départs en masse, crises sanitaires. Un sous-traitant unique sans plan B représente un risque supply chain majeur.</li>
-        </ol>
-
-        <h2>5. Pourquoi Fab Sourcing optimise votre TCO</h2>
-        <p>Notre modèle d'intermédiation industrielle ne se contente pas de trouver un atelier bon marché. Nous structurons l'ensemble de la relation pour réduire vos coûts cachés :</p>
-
-        <div class="tco-table-wrap">
-          <table class="tco-table">
-            <thead>
-              <tr><th>Votre problème</th><th>Notre solution</th><th>Impact TCO</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Transport coûteux et imprévisible</td><td>Consolidation de volumes, tarifs négociés</td><td>-20 à -30 % sur le poste transport</td></tr>
-              <tr><td>Stocks de sécurité excessifs</td><td>Délais courts (3-7 jours) et fiabilité</td><td>-70 % sur le poste stock</td></tr>
-              <tr><td>Non-conformités et retards</td><td>Audit qualité préalable, suivi continu</td><td>-80 % sur le poste qualité</td></tr>
-              <tr><td>Coordination chronophage</td><td>Interlocuteur unique francophone</td><td>-85 % sur le poste coordination</td></tr>
-              <tr><td>Risque supply chain</td><td>Réseau multi-ateliers, plan de continuité</td><td>Risque probabilisé réduit de 60 %</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h2 id="conclusion">Conclusion</h2>
-        <p>Le prix unitaire est une donnée. Le TCO est la réalité. En externalisation industrielle, choisir sur le prix seul, c'est comme choisir un fournisseur d'électricité uniquement sur le prix du kWh sans regarder la fiabilité du réseau, la qualité du service client et les coûts de coupure.</p>
-        <p>La bonne question n'est pas « Combien coûte la pièce ? » mais « Combien me coûte, au total et sur la durée, cette relation de sous-traitance ? »</p>
-        <p>Chez Fab Sourcing, nous construisons des partenariats industriels sur la base d'un TCO transparent et optimisé. Nos devis détaillent chaque poste de coût, nos contrats intègrent des indicateurs de performance (KPI) mesurables, et notre méthode garantit une amélioration continue du TCO année après année.</p>
-
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">{{ $fr ? 'Les chiffres' : 'The figures' }}</div>
+        <h2 class="h-2" style="margin-top:16px">
+          {{ $fr ? 'La Bulgarie en 5 chiffres' : 'Bulgaria in 5 figures' }}
+        </h2>
       </div>
+    </div>
+    <div class="bg-table-wrap reveal">
+      <table class="bg-table">
+        <thead>
+          <tr>
+            <th>{{ $fr ? 'Indicateur' : 'Indicator' }}</th>
+            <th>{{ $fr ? 'Valeur' : 'Value' }}</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($figures as [$label, $value, $source, $url])
+            <tr>
+              <td>{{ $label }}</td>
+              <td>{{ $value }}</td>
+              <td>@if($url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $source }}</a>@else{{ $source }}@endif</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-{{-- Post-article CTA + next steps --}}
-<section class="section" style="padding-top:0">
+{{-- Why Bulgaria --}}
+<section class="section-tight" style="background:#f4f6f9">
   <div class="container">
-    <div class="article-layout">
-      <div class="article-main">
-        <a href="{{ route('contact', $lang) }}" class="btn btn-primary" style="font-size:16px; padding:16px 26px">
-          Nous contacter <span class="arrow">→</span>
-        </a>
-        <div class="tco-next">
-          <h3 style="margin:0 0 4px; font-size:20px; font-weight:700; color:#0f1e3d">Prochaines étapes :</h3>
-          <ol>
-            <li>Je vous envoie un accusé de réception sous 1 heure</li>
-            <li>Notre bureau d'études analyse votre besoin sous 48h</li>
-            <li>Vous recevez un devis détaillé avec planning prévisionnel</li>
-          </ol>
-          <p style="margin:16px 0 0; color:#4a5568; line-height:1.6">
-            Pour accélérer le processus, vous pouvez m'envoyer vos plans directement :
-            <a href="mailto:thierry.sudol@fab-sourcing.fr">thierry.sudol@fab-sourcing.fr</a>
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">{{ $fr ? 'Les atouts' : 'The advantages' }}</div>
+        <h2 class="h-2" style="margin-top:16px">
+          {{ $fr ? 'Pourquoi la Bulgarie plutôt qu’ailleurs' : 'Why Bulgaria rather than elsewhere' }}
+        </h2>
+      </div>
+    </div>
+
+    <div class="bg-block reveal">
+      <h3 class="h-3">{{ $fr ? 'Un coût de main-d’œuvre imbattable en Europe' : 'Unbeatable labour costs in Europe' }}</h3>
+      <p>
+        {{ $fr
+          ? 'Dans l’industrie, une heure de travail coûte 10,9 € en Bulgarie, soit environ quatre fois moins qu’en France. Le pays reste moins cher que tous ses concurrents européens habituels :'
+          : 'In industry, one hour of work costs €10.9 in Bulgaria, about four times less than in France. The country remains cheaper than all its usual European competitors:' }}
+      </p>
+      <div class="bg-table-wrap">
+        <table class="bg-table">
+          <thead>
+            <tr>
+              <th>{{ $fr ? 'Pays' : 'Country' }}</th>
+              <th>{{ $fr ? 'Coût horaire du travail dans l’industrie, 2025 (€)' : 'Hourly labour cost in industry, 2025 (€)' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($costs as [$country, $value])
+              <tr @class(['is-bg' => $loop->last])><td>{{ $country }}</td><td>{{ $value }}</td></tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+      <p class="bg-note">
+        {{ $fr ? 'Source : ' : 'Source: ' }}<a href="{{ $insee }}" target="_blank" rel="noopener">{{ $fr ? 'Insee, d’après Eurostat' : 'Insee, based on Eurostat' }}</a>{{ $fr
+          ? ', industrie hors construction, par salarié en équivalent temps plein.'
+          : ', industry excluding construction, per full-time equivalent employee.' }}
+      </p>
+      <p>
+        {{ $fr
+          ? 'Sur une pièce métallique où la soudure et l’assemblage pèsent lourd, cet écart se retrouve directement dans le prix. Les salaires bulgares augmentent vite, mais l’écart avec la France reste très important.'
+          : 'On a metal part where welding and assembly account for a large share of the cost, this gap goes straight into the price. Bulgarian wages are rising fast, but the gap with France remains very large.' }}
+      </p>
+
+      <h3 class="h-3">{{ $fr ? 'Un savoir-faire industriel réel' : 'Real industrial know-how' }}</h3>
+      <p>
+        {{ $fr
+          ? 'La Bulgarie a conservé une base industrielle solide en métallurgie, mécanique et construction métallique, avec des lycées techniques et des soudeurs formés aux normes européennes. Les ateliers modernes travaillent avec découpe laser, pliage à commande numérique, soudure MIG/MAG et TIG, et appliquent les mêmes normes qu’en France : EN 1090 pour les structures, EN ISO 9606-1 pour les soudeurs, EN ISO 1461 pour la galvanisation.'
+          : 'Bulgaria has kept a solid industrial base in metallurgy, mechanical engineering and steel construction, with technical schools and welders trained to European standards. Modern workshops use laser cutting, CNC press brakes, MIG/MAG and TIG welding, and apply the same standards as in France: EN 1090 for structures, EN ISO 9606-1 for welders, EN ISO 1461 for galvanising.' }}
+      </p>
+
+      <h3 class="h-3">{{ $fr ? 'Le cadre européen, sans les mauvaises surprises' : 'The European framework, without bad surprises' }}</h3>
+      <ul>
+        @if($fr)
+          <li><strong>Pas de douane</strong> : vos pièces circulent librement dans le marché unique.</li>
+          <li><strong>L’euro depuis le 1er janvier 2026</strong> : plus de risque de change, des prix comparés directement.</li>
+          <li><strong>Les mêmes normes</strong> : marquage CE, EN 1090, Eurocodes ; un certificat bulgare délivré par un organisme notifié vaut un certificat français.</li>
+          <li><strong>Le droit européen</strong> : protection de vos plans et de votre propriété intellectuelle, recours possible en cas de litige.</li>
+        @else
+          <li><strong>No customs</strong>: your parts move freely within the single market.</li>
+          <li><strong>The euro since 1 January 2026</strong>: no exchange-rate risk, directly comparable prices.</li>
+          <li><strong>The same standards</strong>: CE marking, EN 1090, Eurocodes; a Bulgarian certificate issued by a notified body is as valid as a French one.</li>
+          <li><strong>EU law</strong>: protection of your drawings and intellectual property, legal recourse in case of dispute.</li>
+        @endif
+      </ul>
+
+      <h3 class="h-3">{{ $fr ? 'La proximité' : 'Proximity' }}</h3>
+      <p>
+        {{ $fr
+          ? 'Un camion complet relie la Bulgarie à la France en 3 à 4 jours ; pour les petits volumes, le groupage livre en 7 à 10 jours, à un coût partagé avec d’autres clients. Vous pouvez visiter l’atelier en un aller-retour en avion depuis Paris, Lyon ou Marseille, et suivre une fabrication sans décalage horaire important (une heure de plus qu’en France).'
+          : 'A full truckload reaches France from Bulgaria in 3 to 4 days; for small volumes, groupage delivers in 7 to 10 days at a cost shared with other customers. You can visit the workshop with a return flight from Paris, Lyon or Marseille, and follow production with almost no time difference (one hour ahead of France).' }}
+      </p>
+    </div>
+  </div>
+</section>
+
+{{-- Comparison --}}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">{{ $fr ? 'Comparatif' : 'Comparison' }}</div>
+        <h2 class="h-2" style="margin-top:16px">
+          {{ $fr ? 'Bulgarie, Asie, Turquie : la comparaison' : 'Bulgaria, Asia, Turkey: the comparison' }}
+        </h2>
+      </div>
+    </div>
+    <div class="bg-table-wrap reveal">
+      <table class="bg-table">
+        <thead>
+          <tr>@foreach($cmpHead as $h)<th>{{ $h }}</th>@endforeach</tr>
+        </thead>
+        <tbody>
+          @foreach($cmp as $row)
+            <tr>@foreach($row as $cell)<td>{{ $cell }}</td>@endforeach</tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+    <p class="body reveal">
+      {{ $fr ? 'Pour comparer vos offres au-delà du prix unitaire, lisez notre méthode : ' : 'To compare offers beyond the unit price, read our method: ' }}<a href="{{ $tcoUrl }}">{{ $fr ? 'Le coût caché de la sous-traitance' : 'The hidden cost of subcontracting' }}</a>.
+    </p>
+  </div>
+</section>
+
+{{-- Network --}}
+<section class="section-tight" style="background:#f4f6f9">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">{{ $fr ? 'Le réseau' : 'The network' }}</div>
+        <h2 class="h-2" style="margin-top:16px">
+          {{ $fr ? 'Notre réseau d’usines' : 'Our factory network' }}
+        </h2>
+      </div>
+    </div>
+
+    <div class="bg-block reveal">
+      <p>
+        {{ $fr
+          ? 'Nous ne sommes pas une plateforme de mise en relation : nous travaillons avec un nombre limité d’ateliers que nous connaissons, que nous avons visités et que nous suivons à chaque commande.'
+          : 'We are not a matchmaking platform: we work with a limited number of workshops that we know, that we have visited and that we follow on every order.' }}
+      </p>
+
+      <div class="bg-two">
+        <div>
+          <h3 class="h-3" style="margin-top:24px">{{ $fr ? 'Procédés disponibles dans le réseau' : 'Processes available in the network' }}</h3>
+          <ul>@foreach($processes as $p)<li>{{ $p }}</li>@endforeach</ul>
+        </div>
+        <div>
+          <h3 class="h-3" style="margin-top:24px">{{ $fr ? 'Matériaux' : 'Materials' }}</h3>
+          <p>
+            {{ $fr
+              ? 'Acier S235 à S355, acier galvanisé, inox 304 et 316, aluminium.'
+              : 'S235 to S355 steel, galvanised steel, 304 and 316 stainless steel, aluminium.' }}
           </p>
         </div>
       </div>
+
+      <h3 class="h-3">{{ $fr ? 'Comment nous sélectionnons un atelier' : 'How we select a workshop' }}</h3>
+      <ul>
+        @foreach($selection as [$lead, $rest])
+          <li><strong>{{ $lead }}</strong>{{ $rest }}</li>
+        @endforeach
+      </ul>
+
+      <h3 class="h-3">{{ $fr ? 'Ce que nous faisons pour vous' : 'What we do for you' }}</h3>
+      <ul>
+        @foreach($forYou as [$lead, $rest])
+          <li><strong>{{ $lead }}</strong>{{ $rest }}</li>
+        @endforeach
+      </ul>
     </div>
   </div>
 </section>
 
-@else
-{{-- ═══════════════════════════════════════════════════
-     EN — Article: Total Cost of Ownership (TCO)
-══════════════════════════════════════════════════════ --}}
-@push('head')
-<style>
-  .tco-article > p:first-of-type { font-size: 19px; color: #0f1e3d; }
-  .tco-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 24px 0; border: 1px solid rgba(15,30,61,0.10); border-radius: 12px; }
-  .tco-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
-  .tco-table th, .tco-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid rgba(15,30,61,0.08); vertical-align: top; }
-  .tco-table th { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; background: #f4f6f9; font-weight: 600; }
-  .tco-table tbody tr:last-child td { border-bottom: none; }
-  .tco-table tbody tr:hover { background: #f9fafb; }
-  .tco-table td:first-child { color: #0f1e3d; font-weight: 500; }
-  .tco-formula { font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; line-height: 1.6; background: #f4f6f9; border-left: 3px solid #2b62d9; border-radius: 0 12px 12px 0; padding: 16px 20px; margin: 20px 0; color: #0f1e3d; overflow-x: auto; }
-  .tco-article h2[id] { scroll-margin-top: 100px; }
-  .tco-next { background: #f4f6f9; border-radius: 16px; padding: 32px; margin-top: 28px; }
-  .tco-next ol { padding-left: 20px; margin: 12px 0 0; }
-  .tco-next li { margin-bottom: 8px; }
-</style>
-@endpush
+{{-- Certificates of the partner workshop --}}
+@include('partials.certifications')
 
-{{-- Page hero --}}
-<div class="page-hero">
-  <div class="container">
-    <div class="reveal" style="max-width:820px">
-      <div class="breadcrumb">
-        <a href="{{ route('home', $lang) }}">Home</a>
-        <span>/</span>
-        <span>Why East EU</span>
-      </div>
-      <h1 class="h-1">
-        The cost of subcontracting in Bulgaria: <em>why unit price alone isn't enough</em> to compare quotes.
-      </h1>
-      <div style="margin-top:28px">
-        <a href="#conclusion" class="btn btn-primary">
-          See conclusion <span class="arrow">→</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
-
-{{-- Article body --}}
+{{-- FAQ --}}
 <section class="section">
   <div class="container">
-    <div class="article-layout">
-      <div class="article-main article-body tco-article">
-
-        <p>You have received three quotes to manufacture your metal frames. The first comes in at €12 per unit, the second at €15, the third at €18. The choice seems obvious: the cheapest, naturally.</p>
-
-        <p>Wrong. In industrial outsourcing, unit price is the most expensive trap of all. A quote 20% cheaper can, in practice, cost 30% more than the option that initially looked the most expensive. Why? Most manufacturers compare offers on a single criterion — the manufacturing price — when the true cost of outsourcing extends far beyond that.</p>
-
-        <p>At Fab Sourcing, we have supported more than 50 French manufacturers in their outsourcing projects. Here is our method for calculating the Total Cost of Ownership (TCO) so you can choose a metal subcontractor with complete clarity.</p>
-
-        <h2>1. The unit-price trap: a true story</h2>
-
-        <p><strong>The context.</strong> A food-industry equipment manufacturer in the Lyon region was looking to outsource the production of 2,000 steel retention basins per year. Three offers were on the table:</p>
-
-        <div class="tco-table-wrap">
-          <table class="tco-table">
-            <thead>
-              <tr><th>Offer</th><th>Unit price</th><th>Location</th><th>Quoted lead time</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Offer A</td><td>€145</td><td>Turkey (new contact)</td><td>4 weeks</td></tr>
-              <tr><td>Offer B</td><td>€168</td><td>Bulgaria (via Fab Sourcing)</td><td>3 weeks</td></tr>
-              <tr><td>Offer C</td><td>€152</td><td>Portugal (direct contact)</td><td>5 weeks</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p>The manufacturer initially leaned towards Offer A, the cheapest. We guided them through a full TCO analysis. Here is what emerged:</p>
-
-        <p><strong>Hidden costs of Offer A (direct contact):</strong></p>
-        <ul>
-          <li>Transport: €18/unit (irregular groupage, no contractual volume relationship)</li>
-          <li>Customs: €0 (EU), but complex administrative formalities (Turkish invoicing, poorly managed intra-EU VAT)</li>
-          <li>Safety stock: the need to hold 500 units in France (carrying cost: €8/unit/year)</li>
-          <li>Non-conformities: 8% reject rate on the first two deliveries (cost: €12/rejected unit + production delay)</li>
-          <li>Coordination: 15 hours/month of follow-up by the buyer (loaded cost: €45/hour)</li>
-          <li>Audit travel: 2 trips/year (€1,200/trip)</li>
-        </ul>
-
-        <p><strong>Real TCO of Offer A:</strong> 145 + 18 + 8 + (8% × 12) + (15h × €45 / 167 units/month) + (€2,400 / 2,000 units) = <strong>€189/unit</strong></p>
-
-        <p><strong>Real TCO of Offer B (via Fab Sourcing):</strong> 168 + 12 (optimised transport) + 2 (minimal stock) + 1% NC + 2h coordination + 0 travel = <strong>€184/unit</strong></p>
-
-        <p><strong>Result:</strong> Offer B, initially 16% more expensive on unit price, turned out to be 3% cheaper on TCO. And with consistent quality, lead times met and a French-speaking contact.</p>
-
-        <p>The manufacturer chose Offer B. Two years later, their conformity rate stands at 99.2% and they have outsourced 60% of their metal production to us.</p>
-
-        <h2>2. The 7 cost items of TCO in metal outsourcing</h2>
-
-        <p>To compare two subcontracting offers objectively, factor in these 7 items:</p>
-
-        <h3>Item 1 — Manufacturing price (MP)</h3>
-        <p><strong>What it is:</strong> The direct ex-works cost of the part (material + cutting + bending + welding + finishing).</p>
-        <p><strong>What to check:</strong></p>
-        <ul>
-          <li>Is the material included? At what price (daily LME or average rate)?</li>
-          <li>Are cutting offcuts optimised or charged as an extra?</li>
-          <li>Are the finishes detailed (powder type, thickness, RAL colour)?</li>
-        </ul>
-        <p><strong>Classic trap:</strong> A €12 quote that becomes €14 once finishes "not initially included" are added.</p>
-
-        <h3>Item 2 — Transport and logistics (T)</h3>
-        <p><strong>What it is:</strong> From the subcontractor's workshop door to your production site.</p>
-        <p><strong>Components:</strong></p>
-        <ul>
-          <li>Road transport (Eastern Europe: 3-7 days, €0.08-0.12/tonne/km)</li>
-          <li>Transport insurance</li>
-          <li>De-grouping / groupage</li>
-          <li>Unloading and handling</li>
-        </ul>
-        <p><strong>Classic trap:</strong> The subcontractor states "transport to be assessed". You then discover that groupage does not exist for this volume, and that a dedicated truck costs 40% more.</p>
-        <p><strong>Fab Sourcing advantage:</strong> Transport optimised by consolidating volumes with other French clients. Negotiated, controlled pricing from the quote stage.</p>
-
-        <h3>Item 3 — Stock and tied-up capital (S)</h3>
-        <p><strong>What it is:</strong> The cost of holding the stock needed to offset delivery uncertainties.</p>
-        <p><strong>Simplified formula:</strong></p>
-        <div class="tco-formula">Stock cost = (Average stock held × Unit price × Carrying rate) / Annual number of units</div>
-        <p>Annual carrying rate: 15-25% (tied-up capital, warehousing, insurance, obsolescence, deterioration).</p>
-        <p><strong>Concrete example:</strong></p>
-        <ul>
-          <li>Annual volume: 2,000 units</li>
-          <li>Safety stock required: 300 units (15 days' cover against uncertain lead times)</li>
-          <li>Unit price: €150</li>
-          <li>Carrying rate: 20%/year</li>
-        </ul>
-        <div class="tco-formula">Stock cost = (300 × 150 × 0.20) / 2,000 = €4.50/unit</div>
-        <p>With a reliable subcontractor and short lead times (3-7 days), safety stock drops to 50 units:</p>
-        <div class="tco-formula">Stock cost = (50 × 150 × 0.20) / 2,000 = €0.75/unit</div>
-        <p><strong>Saving achieved:</strong> €3.75/unit, i.e. €7,500/year, on this item alone.</p>
-
-        <h3>Item 4 — Quality and non-conformities (Q)</h3>
-        <p><strong>What it is:</strong> The cost of defective parts, returns, rework and the resulting production delays.</p>
-        <p><strong>Components:</strong></p>
-        <ul>
-          <li>Reject rate (unrecoverable parts)</li>
-          <li>Rework cost (internal or external labour)</li>
-          <li>Delay cost (client penalties, overtime to catch up)</li>
-          <li>Reputation cost (loss of trust from the end client)</li>
-        </ul>
-        <p><strong>Classic trap:</strong> A subcontractor at €145 with 5% NC vs a subcontractor at €168 with 0.5% NC.</p>
-        <div class="tco-formula">NC cost Offer A = 5% × (145 + €30 delay/production) = €8.75/unit<br>NC cost Offer B = 0.5% × (168 + €5 management) = €0.87/unit</div>
-        <p><strong>Difference:</strong> €7.88/unit in favour of the "more expensive" offer.</p>
-
-        <h3>Item 5 — Coordination and project management (C)</h3>
-        <p><strong>What it is:</strong> The internal time spent managing the subcontracting relationship.</p>
-        <p><strong>Components:</strong></p>
-        <ul>
-          <li>Technical exchanges (drawings, changes, adjustments)</li>
-          <li>Production follow-up and chasing</li>
-          <li>Handling disputes and non-conformities</li>
-          <li>Audit travel (where necessary)</li>
-        </ul>
-        <p>Loaded hourly cost of a buyer / quality manager: €45-65/hour.</p>
-        <p><strong>Example:</strong></p>
-        <ul>
-          <li>Direct subcontractor: 12 hours/month of coordination</li>
-          <li>Subcontractor via Fab Sourcing: 2 hours/month (a single French-speaking contact handles everything)</li>
-        </ul>
-        <div class="tco-formula">Coordination cost A = (12h × €50) / 167 units = €3.60/unit<br>Coordination cost B = (2h × €50) / 167 units = €0.60/unit</div>
-        <p><strong>Saving:</strong> €3/unit, i.e. €6,000/year.</p>
-
-        <h3>Item 6 — Tooling and prototyping amortisation (O)</h3>
-        <p><strong>What it is:</strong> The non-recurring costs of launching a new production run.</p>
-        <p><strong>Components:</strong></p>
-        <ul>
-          <li>CNC programming and machine set-up</li>
-          <li>Prototype manufacturing and validation</li>
-          <li>Specific tooling (jigs, moulds, dies)</li>
-          <li>Amortisation over the first production runs</li>
-        </ul>
-        <p><strong>Classic trap:</strong> The quote states "programming included" but caps it at 500 units. Beyond that, a surcharge applies.</p>
-
-        <h3>Item 7 — Risks and opportunities (R)</h3>
-        <p><strong>What it is:</strong> The probabilistic costs linked to the risks of the subcontracting relationship.</p>
-        <p><strong>Risks to quantify:</strong></p>
-        <ul>
-          <li>Supply-chain disruption: dependence on a single distant supplier</li>
-          <li>Exchange-rate fluctuation: if invoiced in an uncovered local currency</li>
-          <li>Regulatory change: new environmental standards, carbon border tax</li>
-          <li>Loss of internal know-how: gradual de-skilling of your workforce</li>
-        </ul>
-        <p><strong>Opportunities to value:</strong></p>
-        <ul>
-          <li>Flexibility: the ability to absorb peaks with no investment</li>
-          <li>Innovation: access to the subcontractor's technology with no tied-up capital</li>
-          <li>Strategic focus: refocusing on your core business</li>
-        </ul>
-
-        <h2>3. The complete TCO formula</h2>
-        <div class="tco-formula">TCO = MP + T + S + Q + C + O + R</div>
-        <p>For a rigorous comparison, calculate the TCO over 3 years with the following assumptions:</p>
-        <ul>
-          <li>Stable or growing annual volume</li>
-          <li>Material inflation rate: 3-5%/year</li>
-          <li>Discount rate: 5%/year</li>
-        </ul>
-        <p><strong>Example comparison table:</strong></p>
-
-        <div class="tco-table-wrap">
-          <table class="tco-table">
-            <thead>
-              <tr><th>Cost item</th><th>Offer A Turkey (direct)</th><th>Offer B (Bulgaria via Fab Sourcing)</th><th>Offer C (Portugal)</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Manufacturing price (MP)</td><td>€145</td><td>€168</td><td>€220</td></tr>
-              <tr><td>Transport (T)</td><td>€18</td><td>€12</td><td>€5</td></tr>
-              <tr><td>Stock (S)</td><td>€8</td><td>€2</td><td>€1</td></tr>
-              <tr><td>Non-conformities (Q)</td><td>€8</td><td>€1</td><td>€0.5</td></tr>
-              <tr><td>Coordination (C)</td><td>€4</td><td>€1</td><td>€0.5</td></tr>
-              <tr><td>Prototyping (O)</td><td>€3</td><td>€2</td><td>€1</td></tr>
-              <tr><td>Risks (R)</td><td>€5</td><td>€2</td><td>€0</td></tr>
-              <tr><td>TCO year 1</td><td>€191</td><td>€188</td><td>€228</td></tr>
-              <tr><td>TCO year 2</td><td>€196</td><td>€190</td><td>€234</td></tr>
-              <tr><td>TCO year 3</td><td>€201</td><td>€193</td><td>€240</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p><strong>Takeaway:</strong> Offer B becomes the most competitive from the second year onwards, and the gap widens thanks to continuous process improvement and reduced safety stock.</p>
-
-        <h2>4. The 5 questions to ask your subcontractor before signing</h2>
-        <p>To avoid nasty surprises, insist on written answers to these questions:</p>
-        <ol>
-          <li><strong>"What is your average non-conformity rate over the last 12 months, and how do you measure it?"</strong><br>A serious subcontractor knows this figure and tracks it. Be wary if the answer is vague ("very low").</li>
-          <li><strong>"What is your average actual lead time vs. the quoted lead time?"</strong><br>Ask for the on-time delivery rate (target: &gt; 95%). A subcontractor who quotes 3 weeks but delivers in 5 weeks 30% of the time generates enormous stock costs.</li>
-          <li><strong>"What costs are not included in your quote?"</strong><br>Transport, specific packaging, tooling, drawing changes during production, late penalties.</li>
-          <li><strong>"How do you manage raw-material traceability?"</strong><br>Mill-test, certificates of origin, batch-by-batch traceability. Essential for regulated industries (food, nuclear, aerospace).</li>
-          <li><strong>"What is your continuity plan in the event of a major problem?"</strong><br>Machine breakdowns, mass departures, health crises. A sole subcontractor with no plan B represents a major supply-chain risk.</li>
-        </ol>
-
-        <h2>5. Why Fab Sourcing optimises your TCO</h2>
-        <p>Our industrial intermediation model does not simply find a cheap workshop. We structure the entire relationship to reduce your hidden costs:</p>
-
-        <div class="tco-table-wrap">
-          <table class="tco-table">
-            <thead>
-              <tr><th>Your problem</th><th>Our solution</th><th>TCO impact</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Expensive, unpredictable transport</td><td>Volume consolidation, negotiated rates</td><td>-20 to -30% on the transport item</td></tr>
-              <tr><td>Excessive safety stock</td><td>Short lead times (3-7 days) and reliability</td><td>-70% on the stock item</td></tr>
-              <tr><td>Non-conformities and delays</td><td>Prior quality audit, continuous monitoring</td><td>-80% on the quality item</td></tr>
-              <tr><td>Time-consuming coordination</td><td>A single French-speaking contact</td><td>-85% on the coordination item</td></tr>
-              <tr><td>Supply-chain risk</td><td>Multi-workshop network, continuity plan</td><td>Probabilistic risk reduced by 60%</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h2 id="conclusion">Conclusion</h2>
-        <p>Unit price is a data point. TCO is the reality. In industrial outsourcing, choosing on price alone is like choosing an electricity supplier solely on the price per kWh without looking at grid reliability, customer-service quality and outage costs.</p>
-        <p>The right question is not "How much does the part cost?" but "How much does this subcontracting relationship cost me, in total and over time?"</p>
-        <p>At Fab Sourcing, we build industrial partnerships on the basis of a transparent, optimised TCO. Our quotes detail every cost item, our contracts include measurable performance indicators (KPIs), and our method guarantees continuous TCO improvement year after year.</p>
-
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">FAQ</div>
+        <h2 class="h-2" style="margin-top:16px">
+          {{ $fr ? 'Questions fréquentes' : 'Frequently asked questions' }}
+        </h2>
       </div>
+    </div>
+    <div class="faq-list reveal">
+      @foreach($faq as [$q, $a])
+        <details class="faq-item">
+          <summary>{{ $q }}</summary>
+          <div class="faq-answer"><p>{{ $a }}</p></div>
+        </details>
+      @endforeach
     </div>
   </div>
 </section>
 
-{{-- Post-article CTA + next steps --}}
-<section class="section" style="padding-top:0">
+{{-- CTA --}}
+<section class="cta-section">
   <div class="container">
-    <div class="article-layout">
-      <div class="article-main">
-        <a href="{{ route('contact', $lang) }}" class="btn btn-primary" style="font-size:16px; padding:16px 26px">
-          Contact us <span class="arrow">→</span>
+    <div class="cta-inner reveal">
+      <div>
+        <div class="eyebrow">{{ $fr ? 'Votre projet' : 'Your project' }}</div>
+        <h2 class="h-2" style="margin-top:16px">
+          @if($fr)
+            Envoyez-nous <em>vos plans</em>
+          @else
+            Send us <em>your drawings</em>
+          @endif
+        </h2>
+        <p class="lede" style="margin-top:20px">
+          {{ $fr
+            ? 'Plans, quantités, finition souhaitée et lieu de livraison : nous vous répondons sous 48 heures avec un chiffrage et un délai, transport compris.'
+            : 'Drawings, quantities, required finish and delivery location: we reply within 48 hours with a price and a lead time, transport included.' }}
+        </p>
+      </div>
+      <div>
+        <a href="{{ route('contact', $lang) }}" class="btn btn-primary" style="font-size:16px; padding:18px 28px">
+          {{ $fr ? 'Demander un devis gratuit' : 'Request a free quote' }}
+          <span class="arrow">→</span>
         </a>
-        <div class="tco-next">
-          <h3 style="margin:0 0 4px; font-size:20px; font-weight:700; color:#0f1e3d">Next steps:</h3>
-          <ol>
-            <li>I send you an acknowledgement of receipt within 1 hour</li>
-            <li>Our engineering office analyses your need within 48h</li>
-            <li>You receive a detailed quote with a provisional schedule</li>
-          </ol>
-          <p style="margin:16px 0 0; color:#4a5568; line-height:1.6">
-            To speed up the process, you can send me your drawings directly:
-            <a href="mailto:thierry.sudol@fab-sourcing.fr">thierry.sudol@fab-sourcing.fr</a>
-          </p>
-        </div>
       </div>
     </div>
   </div>
 </section>
-
-@endif
 
 @endsection
