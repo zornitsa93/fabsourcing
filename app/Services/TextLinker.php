@@ -90,9 +90,9 @@ class TextLinker
             'sous-traitance industrielle'  => route('why', ['lang' => 'fr']),
             "Europe de l'Est"              => route('why', ['lang' => 'fr']),
             'Bulgarie'                     => route('why', ['lang' => 'fr']),
-            'structures métalliques'       => route('products.category', ['lang' => 'fr', 'categorySlug' => 'charpente-structures-metalliques-acier']),
-            'escaliers métalliques'        => route('products.category', ['lang' => 'fr', 'categorySlug' => 'escaliers-metalliques-sur-mesure']),
-            'garde-corps'                  => route('products.category', ['lang' => 'fr', 'categorySlug' => 'garde-corps-rampes-inox-acier']),
+            'structures métalliques'       => route('products.category', ['lang' => 'fr', 'categorySlug' => 'structures-metalliques']),
+            'escaliers métalliques'        => route('products.category', ['lang' => 'fr', 'categorySlug' => 'escaliers-metalliques']),
+            'garde-corps'                  => route('products.category', ['lang' => 'fr', 'categorySlug' => 'garde-corps-mains-courantes']),
             'externalisation'              => route('why', ['lang' => 'fr']),
             'notre méthodologie'           => route('method', ['lang' => 'fr']),
         ];
