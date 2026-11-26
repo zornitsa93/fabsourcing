@@ -24,32 +24,11 @@
 @endpush
 
 @push('scripts')
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "{{ $lang === 'fr' ? 'Accueil' : 'Home' }}",
-      "item": "{{ route('home', $lang) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "{{ $lang === 'fr' ? 'Produits' : 'Products' }}",
-      "item": "{{ route($lang === 'en' ? 'products.en' : 'products', $lang) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "{{ addslashes($catName) }}",
-      "item": "{{ request()->url() }}"
-    }
-  ]
-}
-</script>
+<x-breadcrumb-ld :items="[
+  [$lang === 'fr' ? 'Accueil' : 'Home', route('home', $lang)],
+  [$lang === 'fr' ? 'Produits' : 'Products', route($lang === 'en' ? 'products.en' : 'products', $lang)],
+  [$catName, null],
+]" />
 @endpush
 
 @section('content')

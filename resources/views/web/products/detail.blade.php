@@ -38,65 +38,26 @@
 @endpush
 
 @push('head')
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@type": "Product",
-  "name": "{{ addslashes($prodName) }}",
-  @if($metaDesc)"description": "{{ addslashes(Str::limit(strip_tags($metaDesc), 160)) }}",@endif
-  "image": "{{ url($product->og_image_url ?? $category->og_image_url ?? asset('images/og-default.jpg')) }}",
-  "brand": {
-    "@type": "Brand",
-    "name": "Fab Sourcing"
-  },
-  "manufacturer": {
-    "@type": "Organization",
-    "name": "Fab Sourcing",
-    "url": "{{ url('/') }}"
-  },
-  "offers": {
-    "@type": "Offer",
-    "priceCurrency": "EUR",
-    "availability": "https://schema.org/InStock",
-    "seller": {
-      "@type": "Organization",
-      "name": "Fab Sourcing"
-    }
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "{{ $lang === 'fr' ? 'Accueil' : 'Home' }}",
-      "item": "{{ route('home', $lang) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "{{ $lang === 'fr' ? 'Produits' : 'Products' }}",
-      "item": "{{ route($lang === 'en' ? 'products.en' : 'products', $lang) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "{{ addslashes($catName) }}",
-      "item": "{{ $catUrl }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "{{ addslashes($prodName) }}",
-      "item": "{{ request()->url() }}"
-    }
-  ]
-}
-</script>
+<x-jsonld :data="array_filter([
+  '@type' => 'Product',
+  'name' => $prodName,
+  'description' => $metaDesc ? Str::limit(strip_tags($metaDesc), 160) : null,
+  'image' => url($product->og_image_url ?? $category->og_image_url ?? asset('images/og-default.jpg')),
+  'brand' => ['@type' => 'Brand', 'name' => 'Fab Sourcing'],
+  'manufacturer' => ['@type' => 'Organization', 'name' => 'Fab Sourcing', 'url' => url('/')],
+  'offers' => [
+    '@type' => 'Offer',
+    'priceCurrency' => 'EUR',
+    'availability' => 'https://schema.org/InStock',
+    'seller' => ['@type' => 'Organization', 'name' => 'Fab Sourcing'],
+  ],
+])" />
+<x-breadcrumb-ld :items="[
+  [$lang === 'fr' ? 'Accueil' : 'Home', route('home', $lang)],
+  [$lang === 'fr' ? 'Produits' : 'Products', route($lang === 'en' ? 'products.en' : 'products', $lang)],
+  [$catName, $catUrl],
+  [$prodName, null],
+]" />
 @endpush
 
 @section('content')
